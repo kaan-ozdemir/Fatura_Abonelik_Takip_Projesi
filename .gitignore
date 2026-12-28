@@ -24,3 +24,6 @@ dist/
 *.pem
 *.key
 *.pfx
+
+# Yalnızca yerelde tutulan sunum notları ve teknik belgeler
+/yerel-belgeler/

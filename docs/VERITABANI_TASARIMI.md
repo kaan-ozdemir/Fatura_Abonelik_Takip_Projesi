@@ -1,85 +1,40 @@
 # MongoDB Veritabanı Tasarımı
 
-Aktif: `fatura_abonelik_takip`. Demo: `fatura_abonelik_takip_demo`.
-Test: her test için benzersiz `fatura_test_*`. Bağlantı `.env` dosyasındadır;
-URI ve parolalar dokümanlara veya yedek manifestine eklenmez.
+Uygulamanın veritabanı `fatura_abonelik_takip`, sunum için kullanılan ayrı veritabanı ise `fatura_abonelik_takip_demo` adını taşır. Bağlantı ayarları yerel `.env` dosyasından okunur.
 
-Aktif kurulum ayrı `FaturaPlusMongoDB` servisini, `127.0.0.1:27018` adresinde
-`authorization: enabled` ile kullanır. Windows servis hesabı NetworkService'tir;
-yalnız kendi veri/log klasörlerinde yazma izni vardır. Uygulama ve demo için ayrı
-SCRAM kullanıcıları ve yalnız kendi DB'sine bağlı özel `faturaplus_runtime` rolü
-oluşturulur. Rolün işlemleri: find/insert/update/remove, createCollection,
-createIndex, dropCollection, listCollections, listIndexes, collMod.
-Kullanıcı/rol oluşturma, başka DB'ye erişim ve dropDatabase izni verilmez.
-Yönetici kimliği uygulama sürecine aktarılmaz; Windows DPAPI dosyasında saklanır.
-Geri yükleme hazırlığı aynı DB'deki `_restore_<uuid>_*` koleksiyonlarını kullanır;
-bu nedenle başka DB oluşturma yetkisi gerekmez.
+## Koleksiyonlar ve temel alanlar
 
-## Koleksiyonlar
-
-| Koleksiyon | Önemli alanlar | İndeks / ilişki |
+| Koleksiyon | Temel alanlar | Görevi |
 |---|---|---|
-| `categories` | `_id:ObjectId`, `name:string`, `search:string` | `search` unique |
-| `subscriptions` | `_id`, `name`, `search`, `category_id:ObjectId`, `amount_cents:int`, `billing_day:int`, `start_date:string`, `state`, `cycle`, `note`, `generation_from`, `needs_sync`, `deleted` | `state + search`; kategori serviste doğrulanır |
-| `invoices` | `_id`, `title`, `search`, `category_id`, `subscription_id:ObjectId/null`, `period:YYYY-AA`, `due_date:YYYY-AA-GG`, `amount_cents:int`, `payment:object`, `note`, `voided`, `deleting` | Kısmi unique `subscription_id + period`; `due_date`; `category_id + period` |
-| `payments` | `_id`, `invoice_id:ObjectId`, `amount_cents:int`, `date:string` | `invoice_id` unique; atomik fatura ödemesinin projeksiyonu |
-| `deleted_periods` | `_id`, `subscription_id:ObjectId`, `period:string`, `deleted_date` | `subscription_id + period` unique |
-| `settings` | `_id:string`, `value`, kilit/migrasyon alanları | `_id` unique; bütçe anahtarı `budget:YYYY-AA` |
+| `categories` | `_id`, `name`, `search` | Kategori adlarını ve arama karşılıklarını tutar. |
+| `subscriptions` | `_id`, `name`, `category_id`, `amount_cents`, `billing_day`, `start_date`, `state`, `cycle` | Aboneliğin tutarını, ödeme gününü, aylık/yıllık dönemini ve durumunu tutar. |
+| `invoices` | `_id`, `title`, `category_id`, `subscription_id`, `period`, `due_date`, `amount_cents`, `payment` | Fatura bilgilerini ve varsa ödemeyi tutar. Manuel faturada `subscription_id` boş olabilir. |
+| `payments` | `_id`, `invoice_id`, `amount_cents`, `date` | Faturanın içindeki asıl ödeme kaydının ayrı koleksiyondaki kopyasını tutar; gerektiğinde bu kayıttan yeniden oluşturulabilir. |
+| `deleted_periods` | `_id`, `subscription_id`, `period`, `deleted_date` | Silinen otomatik faturaların aynı dönem için yeniden oluşmasını engeller. |
+| `settings` | `_id`, `value` | Aylık bütçeyi, hatırlatma tercihlerini ve uygulamanın diğer ayarlarını tutar. |
 
-Tarihlerin sabit uzunlukta ISO metin saklanması vade sorgularının sözlük sırasıyla
-doğru çalışmasını sağlar. Günlük vade için saat dilimi dönüşümü yapılmaz; kilit
-zamanı BSON UTC datetime'dır. Para kayan noktalı sayı olarak saklanmaz.
-
-`invoices` benzersiz indeksinin `partialFilterExpression` koşulu
-`subscription_id` türünün ObjectId olmasıdır. Bu sayede aynı tarihte birden fazla
-manuel fatura bulunabilir. Yıllık fatura da ödeme vadesinin ayıyla temsil edilir;
-üretim yalnızca başlangıcın yıldönümü ayına izin verir.
-
-MongoDB JSON Schema, zorunlu alanları, ObjectId türlerini, pozitif tutarı,
-ödeme gününü, abonelik durumu/periyodunu ve tarih desenlerini doğrular.
-Takvim günü ve tam iş kuralları modellerde/serviste doğrulanır. Görünen Türkçe
-metin değiştirilmez; `search` alanı Türkçe harf kurallarıyla normalize edilir.
-
-## İlişki diyagramı
+## İlişkiler
 
 ```mermaid
 erDiagram
     CATEGORIES ||--o{ SUBSCRIPTIONS : kategori
     CATEGORIES ||--o{ INVOICES : kategori
     SUBSCRIPTIONS o|--o{ INVOICES : kaynak
-    SUBSCRIPTIONS ||--o{ DELETED_PERIODS : atlanan_donem
-    INVOICES ||--o| PAYMENTS : odeme_projeksiyonu
+    INVOICES ||--o| PAYMENTS : odeme
+    SUBSCRIPTIONS ||--o{ DELETED_PERIODS : silinen_donem
 ```
 
-MongoDB yabancı anahtar uygulamaz. Servis kategori/kaynak kimliğini kontrol eder.
-Abonelik silinmesi soft delete'dir; geçmiş ilişkiler kopmaz. Fatura silinmesi
-ödeme projeksiyonunu da kaldırır. `check_integrity` yetim kayıtları, tutar farkını,
-silinen dönemde fatura varlığını ve ödeme projeksiyonunu doğrular.
+Bir kategoriye birden fazla abonelik veya fatura bağlı olabilir. Bir abonelik farklı dönemlerde faturalar oluşturabilir; manuel faturanın abonelik ilişkisi olmak zorunda değildir. Her faturanın en fazla bir ödeme kaydı vardır.
 
-## Standalone bütünlük stratejisi
+MongoDB ilişkiler için yabancı anahtar uygulamaz. Kimlikler `ObjectId` ile tutulur ve bağlantılı kayıtların uygunluğu servis katmanında kontrol edilir.
 
-1. Servis yazmaları `_write_lock` ayarıyla süreçler arasında sıralanır; sahip
-   belirteci ve süre sonu vardır. Canlı işlem kilidi yeniler. Başka işlem kilidi
-   bırakamaz. Çöken işlemden kalan kilit en geç 10 dakika sonra geçersiz olur.
-2. Üretim `setOnInsert` upsert ve dönem unique indeksiyle tekrar çalıştırılabilir.
-3. Ödeme, fatura belgesine koşullu tek atomik güncellemedir. Okuma, durum ve
-   raporlar bu asıl kaydı kullanır. `payments` daha sonra onarılabilir.
-4. Otomatik silmede önce dönem mezar taşı yazılır. Açılış onarımı yarım kalan
-   silmeyi bitirir; üretim mezar taşını kontrol eder.
-5. Abonelik güncellemesi `needs_sync` ile işaretlenir. Açılış yarım kalan
-   gelecek fatura eşitlemesini tamamlar. Ödemeler/geçmiş vadeler korunur.
+## Veri kuralları
 
-Bu mekanizma replica-set ACID transaction iddiası değildir; uygulama dışından
-doğrudan yapılan yazmaları kilitlemez. Kendi MongoDB hesabıyla doğrudan belge
-değiştiren biri servis kurallarını atlayabilir; şema/indeks son savunmadır.
+- Para değerleri tam sayı kuruş olarak saklanır. Örneğin 125,50 TL, `12550` olarak tutulur.
+- Günlük tarihler `YYYY-MM-DD`, fatura dönemi `YYYY-MM` biçimindedir.
+- `subscriptions.state` alanı `active`, `paused` veya `cancelled`; `cycle` alanı `monthly` veya `yearly` olabilir.
+- `invoices` koleksiyonunda abonelik kimliği ve dönem birlikte benzersizdir. Bu kural otomatik faturalar içindir; manuel faturaları sınırlamaz.
+- `payments.invoice_id` ve `deleted_periods` içindeki abonelik–dönem çifti benzersizdir.
+- Tutar ve tarih girişleri uygulamada, alan türleri ayrıca MongoDB şemalarında kontrol edilir.
 
-## Migrasyon
-
-Kaynağın dosya yolu ve eski tablo/ID birleşiminden kararlı ObjectId türetilir.
-Varsayılanla çakışan kategori adı normalleştirilmiş ad üzerinden mevcut kategoriye
-eşlenir. Diğer eski alanlar ve ödeme tarihi/tutarı korunur. Kaynak tablolara yazılmaz.
-İlk başarılı aktarımın parmak izi ve sayıları `settings` içine kaydedilir. Aynı
-kaynak tekrar kopyalanmaz; kaynak değişmişse çakışma raporu gerekir.
-
-Aktarım öncesinde aynı abonelik/dönem için iki fatura, silinen dönemle çakışma
-ve ödeme tutar uyuşmazlığı raporlanır. Belirsiz ödemeler otomatik silinmez.
+Şema ve indeksler `app/database.py`, iş kuralları `app/services.py` dosyasındadır. Standalone MongoDB üzerinde tüm veritabanını kapsayan atomik geri yükleme garantisi yoktur.
