@@ -71,19 +71,42 @@ Demo, gerçek kayıtlardan ayrı olan `fatura_abonelik_takip_demo` veritabanın�
 
 ## Uygulama ekran görüntüleri
 
-Mevcut demo verileriyle alınmış ekran görüntüleridir; görünen tutar ve tarihler örnektir.
+Görüntüler uygulamanın mevcut demo ekranlarından alınmıştır; görünen tutar ve tarihler örnektir. Örnek kullanım sırası: abonelikleri kaydetme → faturaları takip etme → ödemeleri işaretleme → raporları inceleme.
 
 **Ana Panel**
 
+Aylık toplam, ödenen tutar, kalan borç ve yaklaşan faturalar bir arada görüntülenir.
+
 ![Ana Panel: aylık özet, bütçe ve yaklaşan ödemeler](docs/images/ana-panel.png)
 
+<details>
+<summary>Diğer dört ekranı göster</summary>
+
+**Abonelikler**
+
+Aboneliklerin tutarı, ödeme günü ve aylık/yıllık dönemi bu ekrandan takip edilir. Yeni abonelik eklenebilir, mevcut kayıt düzenlenebilir.
+
+![Abonelikler: tutar, ödeme günü ve dönem bilgileri](docs/images/abonelikler.png)
+
 **Faturalar / Ödemeler**
+
+Faturalar ad, kategori, tarih ve ödeme durumuna göre filtrelenir. Seçilen fatura ödendi olarak işaretlenebilir veya ödeme kaydı geri alınabilir.
 
 ![Faturalar: arama, filtreleme ve ödeme işlemleri](docs/images/faturalar.png)
 
 **Raporlar**
 
+Seçilen tarih aralığındaki giderler, kategori dağılımı ve bütçe durumu grafiklerle incelenir. CSV ve PDF çıktısı alınabilir.
+
 ![Raporlar: aylık gider ve kategori grafikleri](docs/images/raporlar.png)
+
+**Ayarlar**
+
+Aylık bütçe, kategoriler ve hatırlatma tercihleri düzenlenir. Veriler yedeklenebilir ve yedekten geri yüklenebilir.
+
+![Ayarlar: bütçe, hatırlatma tercihleri ve yedekleme](docs/images/ayarlar.png)
+
+</details>
 
 ## Geliştirici bilgileri
 
