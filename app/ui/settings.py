@@ -1,12 +1,10 @@
 """Bütçe, özel kategori, yedek ve açık onaylı geri yükleme."""
-from PyQt5.QtCore import QDate,Qt, pyqtSignal
-from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QFormLayout, QLabel, QDateEdit,
-    QDoubleSpinBox, QPushButton, QLineEdit, QFileDialog, QInputDialog, QMessageBox,
-    QCheckBox,QSpinBox,QHBoxLayout,QScrollArea)
+from PyQt5.QtCore import QDate, pyqtSignal
+from PyQt5.QtWidgets import QWidget, QFileDialog, QInputDialog, QMessageBox
 from datetime import datetime
 from ..backup import backup_database, restore_database
 from ..models import to_cents
-from .theme import title
+from .forms import load_page
 from .tasks import run_task
 
 
@@ -16,76 +14,15 @@ class SettingsPage(QWidget):
     def __init__(self, service):
         super().__init__()
         self.service = service
-        outer=QVBoxLayout(self)
-        outer.setContentsMargins(0,0,0,0)
-        scroll=QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QScrollArea.NoFrame)
-        content=QWidget()
-        content.setObjectName('settingsContent')
-        content.setStyleSheet('QWidget#settingsContent {background: #f4f7fc;}')
-        scroll.setWidget(content)
-        outer.addWidget(scroll)
-        root = QVBoxLayout(content)
-        root.setContentsMargins(0,0,0,0)
-        root.addWidget(title('Ayarlar', 'Bütçe, kategoriler ve verilerinizin yedeği'))
-        self.database_label = QLabel('Veritabanı: ' + service.db.name)
-        root.addWidget(self.database_label)
-        form = QFormLayout()
-        self.month = QDateEdit()
+        load_page(self, 'settingsPage')
+        self.database_label.setText('Veritabanı: ' + service.db.name)
         self.month.setDate(QDate.currentDate())
-        self.month.setDisplayFormat('MMMM yyyy')
-        self.month.setCalendarPopup(True)
-        self.amount = QDoubleSpinBox()
-        self.amount.setDecimals(2)
-        self.amount.setRange(0, 1_000_000)
-        self.amount.setSuffix(' ₺')
-        save = QPushButton('Bütçeyi kaydet')
-        save.setObjectName('primary')
-        save.clicked.connect(self.save_budget)
-        form.addRow('Bütçe ayı', self.month)
-        form.addRow('Aylık limit (0: kapalı)', self.amount)
-        form.addRow('', save)
-        self.category = QLineEdit()
-        self.category.setPlaceholderText('Özel kategori adı')
-        add = QPushButton('Kategori ekle')
-        add.clicked.connect(self.add_category)
-        form.addRow('Yeni kategori', self.category)
-        form.addRow('', add)
-        self.reminder_days=QSpinBox()
-        self.reminder_days.setRange(0,30)
-        self.reminder_days.setSuffix(' gün')
-        form.addRow('Panelde yaklaşan ödeme aralığı',self.reminder_days)
-        reminder_row=QHBoxLayout()
-        self.reminder_checks={}
-        for value,label in [(7,'7 gün kala'),(3,'3 gün kala'),(1,'1 gün kala'),(0,'Ödeme günü')]:
-            checkbox=QCheckBox(label)
-            self.reminder_checks[value]=checkbox
-            reminder_row.addWidget(checkbox)
-        form.addRow('Açılış bildirimleri',reminder_row)
-        self.reminder_overdue=QCheckBox('Geciken ödemeleri bildir')
-        form.addRow('',self.reminder_overdue)
-        reminder_save=QPushButton('Hatırlatma tercihlerini kaydet')
-        reminder_save.clicked.connect(self.save_reminders)
-        form.addRow('',reminder_save)
-        self.last_backup_label=QLabel('Henüz doğrulanmış yedek yok.')
-        self.last_backup_label.setTextFormat(Qt.PlainText)
-        self.last_backup_label.setWordWrap(True)
-        form.addRow('Son başarılı yedek',self.last_backup_label)
-        backup = QPushButton('Veritabanını yedekle')
-        backup.clicked.connect(self.backup)
-        restore = QPushButton('Yedekten geri yükle…')
-        restore.setObjectName('danger')
-        restore.clicked.connect(self.restore)
-        form.addRow('Veri güvenliği', backup)
-        form.addRow('', restore)
-        root.addLayout(form)
-        self.status = QLabel('Yedekler yalnızca uygulama verilerini içerir. Bağlantı parolaları yedeğe dahil edilmez.')
-        self.status.setWordWrap(True)
-        root.addWidget(self.status)
-        about = QLabel('Kaan Özdemir · Kütahya Dumlupınar Üniversitesi\nYazılım Mühendisliği · Görsel Programlama dönem projesi')
-        root.addWidget(about)
-        root.addStretch()
+        self.reminder_checks = {days: getattr(self, 'reminder_' + str(days)) for days in (7, 3, 1, 0)}
+        self.save_budget_button.clicked.connect(self.save_budget)
+        self.add_category_button.clicked.connect(self.add_category)
+        self.save_reminders_button.clicked.connect(self.save_reminders)
+        self.backup_button.clicked.connect(self.backup)
+        self.restore_button.clicked.connect(self.restore)
         self.month.dateChanged.connect(self.refresh)
         self.refresh()
 

@@ -1,0 +1,335 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ui version="4.0">
+ <class>FaturaDialog</class>
+ <widget class="QDialog" name="FaturaDialog">
+  <property name="minimumSize">
+   <size>
+    <width>430</width>
+    <height>0</height>
+   </size>
+  </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
+  </property>
+  <layout class="QVBoxLayout" name="FaturaDialog_layout_root" stretch="0,0,0">
+   <property name="leftMargin">
+    <number>16</number>
+   </property>
+   <property name="topMargin">
+    <number>16</number>
+   </property>
+   <property name="rightMargin">
+    <number>16</number>
+   </property>
+   <property name="bottomMargin">
+    <number>16</number>
+   </property>
+   <property name="spacing">
+    <number>9</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="FaturaDialog_widget1">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <property name="styleSheet">
+      <string>color: #64748b;</string>
+     </property>
+     <property name="text">
+      <string>Zorunlu alanları doldurup Kaydet’e basınız.</string>
+     </property>
+     <property name="wordWrap">
+      <bool>false</bool>
+     </property>
+     <property name="textFormat">
+      <enum>Qt::AutoText</enum>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QFormLayout" name="FaturaDialog_form">
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <property name="spacing">
+      <number>13</number>
+     </property>
+     <property name="fieldGrowthPolicy">
+      <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+     </property>
+     <item row="0" column="0">
+      <widget class="QLabel" name="FaturaDialog_widget2">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>Başlık *</string>
+       </property>
+       <property name="wordWrap">
+        <bool>false</bool>
+       </property>
+       <property name="textFormat">
+        <enum>Qt::AutoText</enum>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QLineEdit" name="FaturaDialog_name">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string />
+       </property>
+       <property name="placeholderText">
+        <string>Örn. Elektrik faturası</string>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="FaturaDialog_widget3">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>Kategori *</string>
+       </property>
+       <property name="wordWrap">
+        <bool>false</bool>
+       </property>
+       <property name="textFormat">
+        <enum>Qt::AutoText</enum>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QComboBox" name="FaturaDialog_category">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="FaturaDialog_widget4">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>Tutar *</string>
+       </property>
+       <property name="wordWrap">
+        <bool>false</bool>
+       </property>
+       <property name="textFormat">
+        <enum>Qt::AutoText</enum>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QDoubleSpinBox" name="FaturaDialog_amount">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="minimum">
+        <double>0.0</double>
+       </property>
+       <property name="maximum">
+        <double>1000000.0</double>
+       </property>
+       <property name="value">
+        <double>0.0</double>
+       </property>
+       <property name="suffix">
+        <string> ₺</string>
+       </property>
+       <property name="decimals">
+        <number>2</number>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="FaturaDialog_widget5">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>Son ödeme tarihi *</string>
+       </property>
+       <property name="wordWrap">
+        <bool>false</bool>
+       </property>
+       <property name="textFormat">
+        <enum>Qt::AutoText</enum>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <widget class="QDateEdit" name="FaturaDialog_due">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="calendarPopup">
+        <bool>true</bool>
+       </property>
+       <property name="displayFormat">
+        <string>dd.MM.yyyy</string>
+       </property>
+       <property name="date">
+        <date>
+         <year>2026</year>
+         <month>12</month>
+         <day>30</day>
+        </date>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="0">
+      <widget class="QLabel" name="FaturaDialog_widget6">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>Açıklama</string>
+       </property>
+       <property name="wordWrap">
+        <bool>false</bool>
+       </property>
+       <property name="textFormat">
+        <enum>Qt::AutoText</enum>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="1">
+      <widget class="QTextEdit" name="FaturaDialog_note">
+       <property name="maximumSize">
+        <size>
+         <width>16777215</width>
+         <height>90</height>
+        </size>
+       </property>
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="plainText">
+        <string />
+       </property>
+       <property name="readOnly">
+        <bool>false</bool>
+       </property>
+       <property name="placeholderText">
+        <string />
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="FaturaDialog_buttons">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <property name="standardButtons">
+      <set>QDialogButtonBox::Cancel|QDialogButtonBox::Save</set>
+     </property>
+    </widget>
+   </item>
+  </layout>
+  <property name="windowTitle">
+   <string>Yeni Fatura</string>
+  </property>
+  <property name="styleSheet">
+   <string>
+QMainWindow, QWidget {font-family: "Segoe UI", Arial; font-size: 13px; color: #17243b;}
+QFrame#sidebar {background: #11213b; border: none;}
+QFrame#contentFrame {background: #f4f7fc; border: none;}
+QLabel#brand {color: #ffffff; font-size: 27px; font-weight: 900;}
+QLabel#brandCaption {color: #9db0cf; font-size: 12px;}
+QLabel#sidebarHint {color: #aabed7; font-size: 12px; line-height: 1.5;}
+QLabel#sidebarFooter {color: #657d9e; font-size: 11px;}
+QLabel#topEyebrow {color: #7d8ca6; font-size: 11px; font-weight: 800; letter-spacing: 1px;}
+QFrame#sidebar QPushButton {background: transparent; border: none; color: #b6c7dd;
+  text-align: left; padding: 15px 13px; border-radius: 11px; font-size: 13px; font-weight: 600;}
+QFrame#sidebar QPushButton:hover {background: #1b3355; color: white;}
+QFrame#sidebar QPushButton[active="true"] {background: #2563eb; color: white;}
+QFrame#card, QFrame[role="card"] {background: white; border: 1px solid #e2e9f3; border-radius: 13px;}
+QFrame#section, QFrame[role="section"] {background: white; border: 1px solid #e4eaf3; border-radius: 13px;}
+QPushButton {background: #e9eef6; border: none; border-radius: 8px;
+  padding: 10px 13px; font-weight: 600; color: #263b5a;}
+QPushButton:hover {background: #dce7f6;}
+QPushButton#primary, QPushButton[role="primary"] {background: #2563eb; color: white;}
+QPushButton#primary:hover, QPushButton[role="primary"]:hover {background: #1d4ed8;}
+QPushButton#danger, QPushButton[role="danger"] {background: #fff0f1; color: #b42334;}
+QPushButton#danger:hover, QPushButton[role="danger"]:hover {background: #ffe0e4;}
+QPushButton#success, QPushButton[role="success"] {background: #d9f7ee; color: #096f56;}
+QPushButton#success:hover, QPushButton[role="success"]:hover {background: #b4eedd;}
+QPushButton#quickFilter, QPushButton[role="quickFilter"] {background: white; border: 1px solid #d7dfeb; color: #526580; padding: 7px 11px;}
+QPushButton#quickFilter:hover, QPushButton[role="quickFilter"]:hover {background: #edf3ff; border-color: #9ab7f5;}
+QPushButton#quickFilter:checked, QPushButton[role="quickFilter"]:checked {background: #e3edff; border-color: #2563eb; color: #1d4ed8;}
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit, QTextEdit {
+  border: 1px solid #d7dfeb; border-radius: 8px; background: white;
+  padding: 8px 10px; min-height: 19px; selection-background-color: #2563eb;}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus, QTextEdit:focus {
+  border: 1px solid #2563eb;}
+QHeaderView::section {background: #edf2f8; padding: 12px 9px;
+  border: none; color: #5a6981; font-weight: 700;}
+QTableWidget {background: white; border: 1px solid #e0e7f1; border-radius: 10px;
+  gridline-color: #eaf0f7; alternate-background-color: #f7f9fc; outline: none;}
+QTableWidget::item {padding: 8px;}
+QTableWidget::item:selected {background: #dfebff; color: #12325c;}
+QCheckBox {spacing: 7px;}
+QScrollBar:vertical {width: 10px; background: #edf2f7;}
+QScrollBar::handle:vertical {background: #b8c9dc; border-radius: 5px;}
+</string>
+  </property>
+ </widget>
+ <resources />
+ <connections />
+</ui>

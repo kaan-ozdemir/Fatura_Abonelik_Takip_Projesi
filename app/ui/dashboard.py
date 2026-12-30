@@ -1,10 +1,10 @@
 """Ana panel: yükümlülük, ödeme, bütçe ve hatırlatmalar."""
 from datetime import date
-from PyQt5.QtCore import Qt, pyqtSignal
-from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel,
-    QFrame, QTableWidget, QSpinBox, QPushButton, QProgressBar)
+from PyQt5.QtCore import pyqtSignal
+from PyQt5.QtWidgets import QWidget
 from ..models import tl
-from .theme import title, card, set_table, item
+from .forms import load_page
+from .theme import set_table, item
 from .tasks import run_task
 
 
@@ -16,53 +16,11 @@ class DashboardPage(QWidget):
         super().__init__()
         self.service = service
         self.current_rows = []
-        root = QVBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(14)
-        root.addWidget(title('Ana Panel', 'Faturalarınız, abonelikleriniz ve aylık bütçeniz'))
-        cards = QGridLayout()
-        for i, (heading, color, attr) in enumerate([
-            ('Aktif abonelik', '#2563eb', 'active'), ('Bu ay toplam', '#2563eb', 'total'),
-            ('Bu ay ödendi', '#0f9675', 'paid'), ('Kalan borç', '#cc7021', 'pending'),
-            ('Geciken fatura', '#bd2e3f', 'overdue'), ('Yaklaşan ödeme', '#cc7021', 'upcoming')]):
-            frame, label = card(heading, '—', color)
-            setattr(self, attr, label)
-            cards.addWidget(frame, i // 3, i % 3)
-        root.addLayout(cards)
-        self.budget_text = QLabel('Bütçe yükleniyor…')
-        self.budget_text.setWordWrap(True)
-        root.addWidget(self.budget_text)
-        self.budget_bar = QProgressBar()
-        self.budget_bar.setRange(0, 100)
-        root.addWidget(self.budget_bar)
-        self.next_payment_label=QLabel('Sonraki ödeme kontrol ediliyor…')
-        self.next_payment_label.setTextFormat(Qt.PlainText)
-        self.next_payment_label.setWordWrap(True)
-        root.addWidget(self.next_payment_label)
-        section = QFrame()
-        section.setObjectName('section')
-        layout = QVBoxLayout(section)
-        self.status_label = QLabel('Yaklaşan ve geciken ödemeler · Açmak için çift tıklayın')
-        layout.addWidget(self.status_label)
-        self.table = QTableWidget()
-        set_table(self.table, ['Fatura', 'Son ödeme', 'Tutar', 'Durum', 'Kalan gün'])
+        load_page(self, 'dashboardPage')
+        set_table(self.table)
         self.table.setMinimumHeight(170)
         self.table.doubleClicked.connect(self.open_selected)
-        layout.addWidget(self.table)
-        root.addWidget(section, 1)
-        settings = QHBoxLayout()
-        settings.addWidget(QLabel('Hatırlatma eşiği:'))
-        self.days = QSpinBox()
-        self.days.setRange(0, 30)
-        self.days.setSuffix(' gün')
-        settings.addWidget(self.days)
-        save = QPushButton('Hatırlatmayı kaydet')
-        save.setObjectName('primary')
-        save.clicked.connect(self.save_days)
-        settings.addWidget(save)
-        settings.addStretch()
-        settings.addWidget(QLabel('Uyarılar yalnızca uygulama içindedir.'))
-        root.addLayout(settings)
+        self.save_days_button.clicked.connect(self.save_days)
         self.refresh()
 
     def refresh(self):

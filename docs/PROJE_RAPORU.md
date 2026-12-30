@@ -17,11 +17,15 @@ Uygulama Python ve PyQt5 ile geliştirilmiştir. Ana pencere tasarımında Qt De
 | `app/models.py` — `Abonelik`, `Fatura` | Abonelik ve fatura bilgilerini temsil eder; tutar ve tarih gibi girişleri kontrol eder. |
 | `app/database.py` — `VeritabaniYoneticisi` | MongoDB bağlantısını, koleksiyonları ve indeksleri yönetir. |
 | `app/services.py` — `OdemeYoneticisi` | Abonelik, fatura, ödeme, bütçe ve rapor işlemlerini yürütür. |
-| `app/ui/` — `MainWindow` ve sayfalar | Beş ekranı, formları, tabloları ve kullanıcı etkileşimini oluşturur. |
-| `app/ui/designer/main_window.ui` | Qt Designer ile hazırlanan ana pencere iskeletidir. |
+| `app/ui/` — `MainWindow` ve sayfalar | Designer'dan yüklenen bileşenlere veri aktarır ve kullanıcı işlemlerini yönetir. |
+| `app/ui/designer/main_window.ui` | Ana pencere, beş ekranın yerleşimi, tablolar, düğmeler ve stillerdir. |
+| `app/ui/designer/abonelik_dialog.ui`, `fatura_dialog.ui` | Abonelik ve fatura giriş formlarıdır. |
+| `app/ui/forms.py` | Ana tasarımdaki sayfaları ve giriş formlarını ilgili Python sınıflarına yükler. |
 | `app/backup.py`, `app/reporting.py` | Yedekleme, geri yükleme ve PDF çıktısını hazırlar. |
 
 Arayüzdeki bir düğmeye basıldığında ilgili işlem signal-slot bağlantısıyla başlatılır. Veritabanı ve uzun dosya işlemleri `QThreadPool` üzerinden yürütülür; sonuçlar ana iş parçacığında arayüze yansıtılır.
+
+Qt Designer'da `main_window.ui` açıldığında Ana Panel tasarımı görünür. Diğer ekranları incelemek için Object Inspector içindeki `pageStack` seçilip sağ üstteki sayfa okları veya `currentIndex` özelliği kullanılır (0–4). `Ctrl+R` tasarım önizlemesini açar. Veritabanı kayıtları ve grafikler uygulama çalıştırıldığında doldurulur. Düzenleme sırasında kodun kullandığı `objectName` kimlikleri korunmalıdır.
 
 ## Örnek kullanım akışı
 

@@ -1,11 +1,10 @@
 """Vade aralığına göre grafikler; sorgular iş parçacığında, çizim GUI'de."""
 from PyQt5.QtCore import QDate
-from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel,
-    QDateEdit, QComboBox, QPushButton, QFileDialog, QMessageBox)
+from PyQt5.QtWidgets import QWidget, QFileDialog, QMessageBox
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
 from ..models import tl
-from .theme import title, card
+from .forms import load_page
 from .tasks import run_task
 
 
@@ -13,42 +12,18 @@ class ReportsPage(QWidget):
     def __init__(self, service):
         super().__init__()
         self.service = service
-        root = QVBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.addWidget(title('Raporlar', 'Vade dönemine göre yükümlülük, ödeme ve bütçe analizi'))
-        filters = QHBoxLayout()
-        self.start, self.end = QDateEdit(), QDateEdit()
+        load_page(self, 'reportsPage')
         today = QDate.currentDate()
         self.start.setDate(QDate(today.year(), today.month(), 1))
         self.end.setDate(QDate(today.year(), today.month(), today.daysInMonth()))
-        for widget in (self.start, self.end):
-            widget.setCalendarPopup(True)
-            widget.setDisplayFormat('dd.MM.yyyy')
-        self.months = QComboBox()
-        self.months.addItem('Son 6 ay', 6)
-        self.months.addItem('Son 12 ay', 12)
-        filters.addWidget(QLabel('Başlangıç:'))
-        filters.addWidget(self.start)
-        filters.addWidget(QLabel('Bitiş:'))
-        filters.addWidget(self.end)
-        filters.addWidget(self.months)
-        for label, method in [('CSV', self.export_csv), ('PDF', self.export_pdf)]:
-            button = QPushButton(label)
-            button.clicked.connect(method)
-            filters.addWidget(button)
-        root.addLayout(filters)
-        cards = QHBoxLayout()
-        for heading, attr, color in [('Toplam yükümlülük', 'total', '#2563eb'), ('Ödenen', 'paid', '#0f9675'), ('Fatura adedi', 'count', '#cc7021')]:
-            frame, value = card(heading, '—', color)
-            setattr(self, attr, value)
-            cards.addWidget(frame)
-        root.addLayout(cards)
+        self.months.setItemData(0, 6)
+        self.months.setItemData(1, 12)
         self.figure = Figure(figsize=(10, 6), dpi=100, layout='constrained')
         self.canvas = FigureCanvas(self.figure)
-        root.addWidget(self.canvas, 1)
-        self.status = QLabel('Ödenen: seçili vadeli faturaların ödemesi. Bütçe kullanımı: toplam yükümlülük / limit.')
-        self.status.setWordWrap(True)
-        root.addWidget(self.status)
+        self.chart_hint.hide()
+        self.chart_layout.addWidget(self.canvas)
+        self.csv_button.clicked.connect(self.export_csv)
+        self.pdf_button.clicked.connect(self.export_pdf)
         self.start.dateChanged.connect(self.refresh)
         self.end.dateChanged.connect(self.refresh)
         self.months.currentIndexChanged.connect(self.refresh)

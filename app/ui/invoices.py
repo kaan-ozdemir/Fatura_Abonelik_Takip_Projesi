@@ -1,11 +1,10 @@
 """Fatura/ödeme işlemleri, arama, tarih filtresi ve CSV dışa aktarma."""
 from PyQt5.QtCore import Qt, QDate, QSignalBlocker, pyqtSignal
 from PyQt5.QtGui import QColor
-from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLineEdit,
-    QTableWidget, QPushButton, QComboBox, QDateEdit, QCheckBox,
-    QMessageBox, QLabel, QFileDialog, QFrame, QPlainTextEdit, QSizePolicy)
+from PyQt5.QtWidgets import QWidget, QMessageBox, QFileDialog
 from ..models import tl
-from .theme import title, set_table, item, category_combo
+from .forms import load_page
+from .theme import set_table, item
 from .dialogs import FaturaDialog
 from .tasks import run_task
 
@@ -15,88 +14,32 @@ class InvoicesPage(QWidget):
 
     def __init__(self, service):
         super().__init__()
-        self.service=service
-        self.current_rows=[]
-        root=QVBoxLayout(self)
-        root.setContentsMargins(0,0,0,0)
-        root.setSpacing(14)
-        head=QHBoxLayout()
-        head.addWidget(title('Faturalar / Ödemeler', 'Faturaları takip edin, ödemeleri kaydedin'))
-        head.addStretch()
-        add=QPushButton('+  Fatura Ekle')
-        add.setObjectName('primary')
-        add.clicked.connect(self.add)
-        head.addWidget(add)
-        root.addLayout(head)
-        quick=QHBoxLayout()
-        quick.setSpacing(8)
-        quick.addWidget(QLabel('Hızlı filtreler:'))
-        self.quick_buttons={}
-        for key,label,tip in [
-                ('month','Bu ay','Bu ay vadeli tüm faturalar. Arama ve kategori korunur.'),
-                ('overdue','Gecikenler','Vadesi geçmiş, ödenmemiş faturalar. Arama ve kategori korunur.'),
-                ('upcoming','Önümüzdeki 7 gün','Bugünden 7 gün sonrasına kadar, iki sınır dahil, ödenmemiş faturalar. Arama ve kategori korunur.')]:
-            button=QPushButton(label)
-            button.setObjectName('quickFilter')
-            button.setCheckable(True)
-            button.setToolTip(tip)
-            button.clicked.connect(lambda checked=False,mode=key:self.apply_quick_filter(mode))
-            self.quick_buttons[key]=button
-            quick.addWidget(button)
-        quick.addStretch()
-        self.clear_filters_button=QPushButton('Filtreleri temizle')
-        self.clear_filters_button.clicked.connect(self.clear_filters)
-        quick.addWidget(self.clear_filters_button)
-        root.addLayout(quick)
-        filters=QGridLayout()
-        filters.setHorizontalSpacing(10)
-        self.search=QLineEdit()
-        self.search.setPlaceholderText('Fatura adıyla ara...')
-        self.category=category_combo(service.cached_categories())
-        self.status=QComboBox()
-        for label,val in [('Tüm durumlar',None),('Bekliyor','Bekliyor'),
-                          ('Gecikti','Gecikti'),('Ödendi','Ödendi')]:
-            self.status.addItem(label,val)
-        self.period=QCheckBox('Tarih aralığı kullan')
-        self.start=QDateEdit()
-        self.end=QDateEdit()
-        for edit,off in ((self.start,-2),(self.end,2)):
-            edit.setCalendarPopup(True)
-            edit.setDisplayFormat('dd.MM.yyyy')
-            edit.setDate(QDate.currentDate().addMonths(off))
+        self.service = service
+        self.current_rows = []
+        load_page(self, 'invoicesPage')
+        for category in service.cached_categories():
+            self.category.addItem(category['ad'], category['id'])
+        for index, value in enumerate([None, 'Bekliyor', 'Gecikti', 'Ödendi']):
+            self.status.setItemData(index, value)
+        for edit, offset in ((self.start, -2), (self.end, 2)):
+            edit.setDate(QDate.currentDate().addMonths(offset))
             edit.setEnabled(False)
-        filters.addWidget(self.search,0,0,1,2)
-        filters.addWidget(self.category,0,2)
-        filters.addWidget(self.status,0,3)
-        filters.addWidget(self.period,1,0)
-        filters.addWidget(QLabel('Başlangıç:'),1,1)
-        filters.addWidget(self.start,1,2)
-        filters.addWidget(self.end,1,3)
-        root.addLayout(filters)
-        self.table=QTableWidget()
-        set_table(self.table,['Fatura','Kategori','Son ödeme','Tutar','Durum','Ödeme tarihi'])
+        set_table(self.table)
         self.table.setMinimumHeight(150)
-        self.table.doubleClicked.connect(self.edit)
-        root.addWidget(self.table,1)
-        self.build_details(root)
-        bottom=QHBoxLayout()
-        self.counter=QLabel()
-        self.counter.setStyleSheet('color: #71819a;')
-        bottom.addWidget(self.counter)
-        bottom.addStretch()
-        export=QPushButton('CSV Dışa Aktar')
-        export.clicked.connect(self.export)
-        self.pay=QPushButton('Ödendi İşaretle')
-        self.pay.setObjectName('success')
+        self.quick_buttons = {'month': self.quick_month, 'overdue': self.quick_overdue,
+                              'upcoming': self.quick_upcoming}
+        for mode, button in self.quick_buttons.items():
+            button.clicked.connect(lambda checked=False, mode=mode: self.apply_quick_filter(mode))
+        self.detail_labels = {key: getattr(self, 'detail_' + key)
+                              for key in ('kategori', 'tutar', 'vade', 'kaynak', 'donem', 'odeme')}
+        self.detail_body.hide()
+        self.add_button.clicked.connect(self.add)
+        self.export_button.clicked.connect(self.export)
         self.pay.clicked.connect(self.toggle_paid)
-        self.edit_button=QPushButton('Düzenle')
         self.edit_button.clicked.connect(self.edit)
-        self.delete_button=QPushButton('Sil')
-        self.delete_button.setObjectName('danger')
         self.delete_button.clicked.connect(self.delete)
-        for b in (export,self.pay,self.edit_button,self.delete_button):
-            bottom.addWidget(b)
-        root.addLayout(bottom)
+        self.clear_filters_button.clicked.connect(self.clear_filters)
+        self.table.doubleClicked.connect(self.edit)
         self.search.textChanged.connect(self.refresh)
         self.category.currentIndexChanged.connect(self.refresh)
         self.status.currentIndexChanged.connect(self.refresh)
@@ -106,59 +49,6 @@ class InvoicesPage(QWidget):
         self.table.itemSelectionChanged.connect(self.update_selection)
         self.update_selection()
         self.refresh()
-
-    def build_details(self,root):
-        self.details=QFrame()
-        self.details.setObjectName('section')
-        layout=QVBoxLayout(self.details)
-        layout.setContentsMargins(14,10,14,10)
-        layout.setSpacing(7)
-        heading=QHBoxLayout()
-        self.detail_title=QLabel('Fatura ayrıntıları')
-        self.detail_title.setTextFormat(Qt.PlainText)
-        self.detail_title.setWordWrap(True)
-        self.detail_title.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
-        self.detail_title.setStyleSheet('font-size: 15px; font-weight: 700;')
-        heading.addWidget(self.detail_title,1)
-        self.detail_status=QLabel()
-        self.detail_status.setTextFormat(Qt.PlainText)
-        heading.addWidget(self.detail_status)
-        layout.addLayout(heading)
-        self.detail_hint=QLabel('Ayrıntıları görmek için listeden bir fatura seçin.')
-        self.detail_hint.setStyleSheet('color: #74839b;')
-        layout.addWidget(self.detail_hint)
-        self.detail_body=QWidget()
-        body=QGridLayout(self.detail_body)
-        body.setContentsMargins(0,0,0,0)
-        body.setHorizontalSpacing(16)
-        body.setVerticalSpacing(5)
-        self.detail_labels={}
-        fields=[('kategori','Kategori'),('tutar','Tutar'),('vade','Son ödeme'),
-                ('kaynak','Kaynak'),('donem','Dönem'),('odeme','Ödeme bilgisi')]
-        for index,(key,caption) in enumerate(fields):
-            row,col=divmod(index,3)
-            caption_label=QLabel(caption)
-            caption_label.setStyleSheet('color: #74839b; font-size: 11px;')
-            value=QLabel('—')
-            value.setTextFormat(Qt.PlainText)
-            value.setTextInteractionFlags(Qt.TextSelectableByMouse)
-            value.setWordWrap(True)
-            value.setSizePolicy(QSizePolicy.Ignored,QSizePolicy.Preferred)
-            self.detail_labels[key]=value
-            body.addWidget(caption_label,row*2,col)
-            body.addWidget(value,row*2+1,col)
-            body.setColumnStretch(col,1)
-        self.detail_note=QPlainTextEdit()
-        self.detail_note.setReadOnly(True)
-        self.detail_note.setPlaceholderText('Açıklama eklenmemiş.')
-        self.detail_note.setMaximumHeight(48)
-        self.detail_note.setMinimumHeight(36)
-        self.detail_note.setAccessibleName('Fatura açıklaması')
-        self.detail_note.setStyleSheet('QPlainTextEdit {border: none; background: #f7f9fc; padding: 4px;}')
-        body.addWidget(self.detail_note,4,0,1,3)
-        layout.addWidget(self.detail_body)
-        self.detail_body.hide()
-        root.addWidget(self.details)
 
     def quick_dates(self,mode):
         today=QDate.fromString(self.service.today.isoformat(),'yyyy-MM-dd')

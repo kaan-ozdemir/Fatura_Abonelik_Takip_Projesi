@@ -16,6 +16,8 @@ Elektrik, su, internet ve dijital platform aboneliklerinin ödeme tarihlerini ta
 | Matplotlib | Rapor ekranındaki grafikler |
 | python-dotenv | Yerel bağlantı ayarlarının okunması |
 
+Beş ana ekranın tasarımı [main_window.ui](app/ui/designer/main_window.ui) dosyasındadır. Abonelik ve fatura giriş pencereleri de `app/ui/designer/` klasöründeki ayrı `.ui` dosyalarından yüklenir. Bu dosyalar Qt Designer ile açılıp düzenlenebilir.
+
 ## Uygulamanın özellikleri
 
 | Ekran | Yapılabilen işlemler |

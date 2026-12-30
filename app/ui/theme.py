@@ -2,48 +2,9 @@
 from PyQt5.QtWidgets import QLabel, QFrame, QVBoxLayout
 from PyQt5.QtCore import Qt
 
-STYLE = '''
-QMainWindow, QWidget {font-family: "Segoe UI", Arial; font-size: 13px; color: #17243b;}
-QFrame#sidebar {background: #11213b; border: none;}
-QFrame#contentFrame {background: #f4f7fc; border: none;}
-QLabel#brand {color: #ffffff; font-size: 27px; font-weight: 900;}
-QLabel#brandCaption {color: #9db0cf; font-size: 12px;}
-QLabel#sidebarHint {color: #aabed7; font-size: 12px; line-height: 1.5;}
-QLabel#sidebarFooter {color: #657d9e; font-size: 11px;}
-QLabel#topEyebrow {color: #7d8ca6; font-size: 11px; font-weight: 800; letter-spacing: 1px;}
-QFrame#sidebar QPushButton {background: transparent; border: none; color: #b6c7dd;
-  text-align: left; padding: 15px 13px; border-radius: 11px; font-size: 13px; font-weight: 600;}
-QFrame#sidebar QPushButton:hover {background: #1b3355; color: white;}
-QFrame#sidebar QPushButton[active="true"] {background: #2563eb; color: white;}
-QFrame#card {background: white; border: 1px solid #e2e9f3; border-radius: 13px;}
-QFrame#section {background: white; border: 1px solid #e4eaf3; border-radius: 13px;}
-QPushButton {background: #e9eef6; border: none; border-radius: 8px;
-  padding: 10px 13px; font-weight: 600; color: #263b5a;}
-QPushButton:hover {background: #dce7f6;}
-QPushButton#primary {background: #2563eb; color: white;}
-QPushButton#primary:hover {background: #1d4ed8;}
-QPushButton#danger {background: #fff0f1; color: #b42334;}
-QPushButton#danger:hover {background: #ffe0e4;}
-QPushButton#success {background: #d9f7ee; color: #096f56;}
-QPushButton#success:hover {background: #b4eedd;}
-QPushButton#quickFilter {background: white; border: 1px solid #d7dfeb; color: #526580; padding: 7px 11px;}
-QPushButton#quickFilter:hover {background: #edf3ff; border-color: #9ab7f5;}
-QPushButton#quickFilter:checked {background: #e3edff; border-color: #2563eb; color: #1d4ed8;}
-QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit, QTextEdit {
-  border: 1px solid #d7dfeb; border-radius: 8px; background: white;
-  padding: 8px 10px; min-height: 19px; selection-background-color: #2563eb;}
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus, QTextEdit:focus {
-  border: 1px solid #2563eb;}
-QHeaderView::section {background: #edf2f8; padding: 12px 9px;
-  border: none; color: #5a6981; font-weight: 700;}
-QTableWidget {background: white; border: 1px solid #e0e7f1; border-radius: 10px;
-  gridline-color: #eaf0f7; alternate-background-color: #f7f9fc; outline: none;}
-QTableWidget::item {padding: 8px;}
-QTableWidget::item:selected {background: #dfebff; color: #12325c;}
-QCheckBox {spacing: 7px;}
-QScrollBar:vertical {width: 10px; background: #edf2f7;}
-QScrollBar::handle:vertical {background: #b8c9dc; border-radius: 5px;}
-'''
+from .forms import designer_style
+
+STYLE = designer_style()
 
 
 def title(text, subtitle=None):
@@ -77,10 +38,11 @@ def card(heading, value, accent='#2563eb'):
     return frame,amount
 
 
-def set_table(table, labels):
+def set_table(table, labels=None):
     from PyQt5.QtWidgets import QAbstractItemView, QHeaderView
-    table.setColumnCount(len(labels))
-    table.setHorizontalHeaderLabels(labels)
+    if labels is not None:
+        table.setColumnCount(len(labels))
+        table.setHorizontalHeaderLabels(labels)
     table.setAlternatingRowColors(True)
     table.setSelectionBehavior(QAbstractItemView.SelectRows)
     table.setSelectionMode(QAbstractItemView.SingleSelection)

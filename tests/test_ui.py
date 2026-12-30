@@ -251,6 +251,23 @@ class UITests(unittest.TestCase):
         self.assertEqual(page.detail_note.toPlainText(),note.strip())
         self.assertLessEqual(page.detail_note.height(),48)
 
+    def test_invoice_details_fit_inside_small_window_with_scrolling(self):
+        page = self.win.pages[2]
+        self.win.resize(1000, 680)
+        self.win.go(2)
+        page.focus_invoice(self.key)
+        self.drain()
+        QTest.qWait(50)
+        self.app.processEvents()
+        self.assertEqual(self.win.height(), 680)
+        self.assertGreaterEqual(page.detail_note.height(), 36)
+        self.assertLessEqual(page.detail_note.geometry().bottom(), page.detail_body.height())
+        for label in page.detail_labels.values():
+            self.assertLessEqual(label.geometry().bottom(), page.detail_body.height())
+        page.content_scroll.ensureWidgetVisible(page.detail_note)
+        self.app.processEvents()
+        self.assertGreater(page.content_scroll.verticalScrollBar().maximum(), 0)
+
     def test_subscription_form_yearly_state_and_validation(self):
         dialog=AbonelikDialog(self.service.cached_categories(),parent=self.win)
         dialog.name.setText('Adobe')

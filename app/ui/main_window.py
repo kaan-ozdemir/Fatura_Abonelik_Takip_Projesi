@@ -1,9 +1,9 @@
-"""Qt Designer ile hazırlanmış iskeleti, 4 işlevsel ekrana bağlar."""
+"""Qt Designer tasarımındaki beş ekranı işlem sınıflarına bağlar."""
 from pathlib import Path
 from PyQt5 import uic
 from PyQt5.QtCore import QTimer
-from PyQt5.QtWidgets import QMainWindow, QMessageBox,QFrame,QHBoxLayout,QLabel,QPushButton
-from .theme import STYLE, find_data
+from PyQt5.QtWidgets import QMainWindow, QMessageBox
+from .theme import find_data
 from .dashboard import DashboardPage
 from .subscriptions import SubscriptionsPage
 from .invoices import InvoicesPage
@@ -17,17 +17,8 @@ class MainWindow(QMainWindow):
         super().__init__()
         ui_path=Path(__file__).parent / 'designer' / 'main_window.ui'
         uic.loadUi(str(ui_path),self)
-        self.setStyleSheet(STYLE)
         self.service=service
-        self.connection_bar=QFrame()
-        connection_layout=QHBoxLayout(self.connection_bar)
-        connection_layout.setContentsMargins(0,0,0,0)
-        self.connection_label=QLabel()
-        connection_layout.addWidget(self.connection_label,1)
-        self.reconnect_button=QPushButton('Yeniden bağlan')
         self.reconnect_button.clicked.connect(self.reconnect)
-        connection_layout.addWidget(self.reconnect_button)
-        self.contentLayout.insertWidget(1,self.connection_bar)
         self.set_connection_state(True)
         self._health_pending=False
         self.pages=[DashboardPage(service),SubscriptionsPage(service),

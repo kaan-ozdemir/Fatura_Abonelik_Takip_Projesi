@@ -1,9 +1,9 @@
 """Abonelik CRUD ekranı."""
 from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit,
-    QTableWidget, QPushButton, QComboBox, QMessageBox, QLabel)
+from PyQt5.QtWidgets import QWidget, QMessageBox
 from ..models import tl
-from .theme import title, set_table, item, category_combo
+from .forms import load_page
+from .theme import set_table, item
 from .dialogs import AbonelikDialog
 from .tasks import run_task
 
@@ -13,49 +13,18 @@ class SubscriptionsPage(QWidget):
 
     def __init__(self, service):
         super().__init__()
-        self.service=service
-        self.current_rows=[]
-        root=QVBoxLayout(self)
-        root.setContentsMargins(0,0,0,0)
-        root.setSpacing(17)
-        head=QHBoxLayout()
-        head.addWidget(title('Abonelikler','Düzenli ödemelerinizi ekleyin ve yönetin'))
-        head.addStretch()
-        add=QPushButton('+  Yeni Abonelik')
-        add.setObjectName('primary')
-        add.clicked.connect(self.add)
-        head.addWidget(add)
-        root.addLayout(head)
-        filters=QHBoxLayout()
-        self.search=QLineEdit()
-        self.search.setPlaceholderText('Abonelik adına göre ara...')
-        self.category=category_combo(service.cached_categories())
-        self.active=QComboBox()
-        self.active.addItem('Tüm durumlar',None)
-        self.active.addItem('Aktif','active')
-        self.active.addItem('Duraklatılmış','paused')
-        self.active.addItem('İptal edilmiş','cancelled')
-        filters.addWidget(self.search,3)
-        filters.addWidget(self.category,2)
-        filters.addWidget(self.active,1)
-        root.addLayout(filters)
-        self.table=QTableWidget()
-        set_table(self.table,['Abonelik','Kategori','Dönem tutarı','Ödeme günü','Başlangıç','Durum / Periyot'])
+        self.service = service
+        self.current_rows = []
+        load_page(self, 'subscriptionsPage')
+        for category in service.cached_categories():
+            self.category.addItem(category['ad'], category['id'])
+        for index, value in enumerate([None, 'active', 'paused', 'cancelled']):
+            self.active.setItemData(index, value)
+        set_table(self.table)
+        self.add_button.clicked.connect(self.add)
+        self.edit_button.clicked.connect(self.edit)
+        self.delete_button.clicked.connect(self.delete)
         self.table.doubleClicked.connect(self.edit)
-        root.addWidget(self.table,1)
-        bottom=QHBoxLayout()
-        self.counter=QLabel()
-        self.counter.setStyleSheet('color: #71819a;')
-        bottom.addWidget(self.counter)
-        bottom.addStretch()
-        edit=QPushButton('Düzenle')
-        edit.clicked.connect(self.edit)
-        remove=QPushButton('Sil')
-        remove.setObjectName('danger')
-        remove.clicked.connect(self.delete)
-        bottom.addWidget(edit)
-        bottom.addWidget(remove)
-        root.addLayout(bottom)
         self.search.textChanged.connect(self.refresh)
         self.category.currentIndexChanged.connect(self.refresh)
         self.active.currentIndexChanged.connect(self.refresh)
